@@ -1,0 +1,103 @@
+@* Views/Parking/Index.cshtml *@
+@model ParkingSystem.Models.ParkingCalculation
+
+@{
+    ViewData["Title"] = "停車收費系統";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0">🚗 停車收費系統</h2>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <strong>收費標準：</strong>每半小時 NT$ 300 元（不足半小時以半小時計）
+                    </div>
+
+                    <form asp-action="Calculate" method="post">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="StartTime" class="form-label"></label>
+                                <input asp-for="StartTime" type="datetime-local" class="form-control" />
+                                <span asp-validation-for="StartTime" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="EndTime" class="form-label"></label>
+                                <input asp-for="EndTime" type="datetime-local" class="form-control" />
+                                <span asp-validation-for="EndTime" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-calculator"></i> 計算費用
+                        </button>
+                    </form>
+
+                    @if (Model.IsCalculated)
+                    {
+                        <div class="mt-4">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h4 class="card-title text-center mb-4">計算結果</h4>
+                                    
+                                    <div class="row text-center">
+                                        <div class="col-md-4">
+                                            <div class="result-item">
+                                                <small class="text-muted">停車時長</small>
+                                                <h5 class="mt-2">
+                                                    @if (Model.Duration.Days > 0)
+                                                    {
+                                                        <span>@Model.Duration.Days 天 </span>
+                                                    }
+                                                    @Model.Duration.Hours 小時 @Model.Duration.Minutes 分鐘
+                                                </h5>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="result-item">
+                                                <small class="text-muted">計費時數</small>
+                                                <h5 class="mt-2">@(Math.Ceiling(Model.Duration.TotalMinutes / 30)) 個半小時</h5>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="result-item">
+                                                <small class="text-muted">應收金額</small>
+                                                <h3 class="text-success mt-2">NT$ @Model.TotalFee.ToString("N0")</h3>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+<style>
+    .result-item {
+        padding: 15px;
+        border-right: 1px solid #dee2e6;
+    }
+    .result-item:last-child {
+        border-right: none;
+    }
+    .card {
+        border-radius: 10px;
+    }
+    .card-header {
+        border-radius: 10px 10px 0 0 !important;
+    }
+</style>
